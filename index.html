@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CourseTopia | Demo Scheduling</title>
+<link rel="icon" href="images/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+ <img class="logo" alt="CourseTopia – Start your academy now" src="images/logo.png">
+ <div class="header-right"><span class="muted">Empowering Educators. Enabling Growth.</span><button id="adminEntry">Admin</button></div>
+</header>
+<main>
+ <div id="appStatus" class="err" aria-live="polite"></div>
+ <section id="customerView" class="view active">
+  <section class="intro"><div class="eyebrow">DEMO SESSION</div><h1>Choose your demo time</h1><p>Pick a day and time that suits you, then enter your details to send your slot request.</p></section>
+  <section class="panel">
+   <div class="panel-head"><h2>Available Times</h2><span class="duration" id="durationLabel">Demo length: 60 min</span><div class="week-nav"><button id="prev">Previous</button><strong id="rangeLabel"></strong><button id="next">Next</button></div></div>
+   <div class="legend"><span><i class="dot available-dot"></i>Available</span><span><i class="dot selected-dot"></i>Your choice</span></div>
+   <div class="days" id="customerDays"></div>
+   <div class="bottom"><div class="selection" id="selection">Select an available time by clicking it.</div><button class="primary" id="continue" disabled>Select</button></div>
+  </section>
+  <p class="note">Submitting your details only registers a slot request. It does not confirm your booking.</p>
+ </section>
+
+ <section id="adminView" class="view">
+  <div class="admin-top"><div><div class="eyebrow">COURSETOPIA CONTROL PANEL</div><h2>Scheduling Control Panel</h2></div><div style="display:flex;gap:8px"><button class="secondary" id="backCustomer">View Customer Page</button><button class="danger" id="logout">Log out</button></div></div>
+  <div class="admin-tabs">
+   <button class="tab active" data-tab="customerSlots">Customer Slots</button>
+   <button class="tab" data-tab="teamAvailability">Team Management</button>
+   <button class="tab" data-tab="requests">Slot Requests</button>
+   <button class="tab" data-tab="admins" id="adminsTab">Admins</button>
+  </div>
+  <section id="customerSlots" class="admin-section">
+   <div class="admin-card">
+    <h3>Control the times customers can see</h3>
+    <p class="muted">Working hours are 10 AM – 6 PM. Turn on the base hours you want, then use “Time offset” next to each hour (5–55 minutes) to add or subtract minutes and press “Add”. Example: 3:00 + 15 = 3:15, and 3:00 − 15 = 2:45. Customers only see the times that are turned on.</p>
+    <div class="form-row" style="margin-bottom:15px">
+     <div class="field"><label for="adminDuration">Default duration for new times</label><select id="adminDuration"><option>15</option><option>30</option><option>45</option><option selected>60</option><option>90</option></select></div>
+     <div class="field"><label for="adminDate">Date</label><input type="date" id="adminDate"></div>
+    </div>
+    <p class="muted">Each time keeps its own duration. This default is used only when creating a new time.</p>
+    <div class="quick"><button class="secondary" id="selAll">Enable all hours</button><button class="secondary" id="selNone">Clear all</button><button class="secondary" id="copyAll">Apply to all days</button></div>
+    <div id="adminSlotChecks"></div>
+    <div class="status" id="slotSaveStatus"></div>
+   </div>
+  </section>
+  <section id="teamAvailability" class="admin-section" style="display:none">
+   <div class="admin-card">
+    <h3>Add team member</h3>
+    <div class="form-row"><div class="field"><label for="teamName">Team member name</label><input id="teamName" placeholder="Enter name"></div><div class="field"><label for="teamEmail">Email (for calendar invites)</label><input id="teamEmail" type="email" placeholder="name@example.com" dir="ltr"></div><button class="primary" id="addTeam">Add member</button></div>
+    <div class="status" id="teamStatus" aria-live="polite"></div>
+   </div>
+   <div class="admin-card">
+    <h3>Team availability</h3>
+    <p class="muted">This data stays inside the admin panel and is never shown to customers.</p>
+    <div class="cal-panel">
+     <h3>Team calendar</h3>
+     <p class="muted">Google Calendar embeds for team members, shown together in one calendar.</p>
+     <div class="quick"><button class="secondary calmode active" data-mode="WEEK">Week</button><button class="secondary calmode" data-mode="MONTH">Month</button><button class="secondary calmode" data-mode="AGENDA">Agenda</button></div>
+     <div class="chips" id="teamLegend"></div>
+     <div id="teamCalFrame"></div>
+     <p class="muted" id="teamCalNote">For a member’s events to show, their Google Calendar must be shared with the Google account you are signed in with (Google Calendar → Settings → “Share with specific people” → “See all event details”) or be public. You also need to be signed in to that Google account in this browser.</p>
+    </div>
+    <div class="form-row" style="margin-bottom:14px"><div class="field"><label for="teamDate">Availability date</label><input type="date" id="teamDate"></div></div>
+    <div class="team-list" id="teamList"></div>
+   </div>
+  </section>
+  <section id="requests" class="admin-section" style="display:none">
+   <div class="admin-card"><h3>Customer requests</h3><p class="muted">Requests submitted from the customer page.</p><div class="status" id="requestStatus" aria-live="polite"></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>WhatsApp</th><th>Date</th><th>Time</th><th>Duration</th><th>Status</th><th>Action</th></tr></thead><tbody id="requestsBody"></tbody></table></div></div>
+  </section>
+  <section id="admins" class="admin-section" style="display:none">
+   <div class="admin-card">
+    <h3>Grant admin access</h3>
+    <div class="form-row"><div class="field"><label for="newAdminEmail">Existing Supabase Auth email</label><input id="newAdminEmail" type="email" dir="ltr" autocomplete="off" required></div><button class="primary" id="addAdmin">Grant access</button></div>
+    <div class="status" id="adminStatus"></div>
+    <div id="adminList"></div>
+    <p class="muted">Create the user in Supabase Authentication first. This grants or removes application access only; it does not create or delete the Auth account.</p>
+   </div>
+  </section>
+ </section>
+</main>
+
+<div class="modal" id="loginModal" role="dialog" aria-modal="true">
+ <div class="dialog">
+  <h3>Admin Login</h3><p>Enter your Supabase Auth email and password to open the control panel.</p>
+  <form id="loginForm" autocomplete="off">
+   <label for="loginUser">Email</label><input id="loginUser" type="email" required dir="ltr" autocomplete="username">
+   <label for="loginPass">Password</label><input id="loginPass" type="password" required dir="ltr">
+   <div class="err" id="loginErr"></div>
+   <div class="dialog-actions"><button class="primary" type="submit">Log in</button><button class="secondary" type="button" id="cancelLogin">Back</button></div>
+  </form>
+ </div>
+</div>
+<div class="modal" id="calModal" role="dialog" aria-modal="true">
+ <div class="dialog">
+  <h3>Add to calendar</h3><p id="calText"></p>
+  <div class="cal-box" id="calPeople"></div>
+  <label class="person-opt" style="border:0"><input type="checkbox" id="calCustomer"><span id="calCustomerLabel"></span></label>
+  <div class="err" id="calErr"></div>
+  <div class="dialog-actions wrap"><button class="primary" type="button" id="calGoogle">Open in Google Calendar</button><button class="secondary" type="button" id="calIcs">Download .ics</button><button class="secondary" type="button" id="calCancel">Close</button></div>
+  <p class="muted" style="margin-top:12px">Google Calendar opens with the event and the selected people already added as guests. Press Save there to send the invitations. The .ics file works with Outlook and Apple Calendar.</p>
+ </div>
+</div>
+<div class="modal" id="customerModal" role="dialog" aria-modal="true">
+ <div class="dialog">
+  <h3>Your details</h3><p id="modalSlotText"></p>
+  <form id="customerForm">
+   <label for="customerName">Full name</label><input id="customerName" autocomplete="name" required placeholder="Enter your name">
+   <label for="customerEmail">Email</label><input id="customerEmail" type="email" autocomplete="email" required placeholder="name@example.com">
+   <label for="customerPhone">WhatsApp number</label><input id="customerPhone" type="tel" autocomplete="tel" required pattern="\+?[0-9 ]{10,17}" title="Enter a valid WhatsApp number" placeholder="+20 1X XXXX XXXX">
+   <div class="dialog-actions"><button class="primary" type="submit">Submit</button><button class="secondary" type="button" id="cancelModal">Back</button></div>
+  </form>
+  <div class="status" id="formStatus"></div>
+ </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="script.js"></script>
+</body></html>
